@@ -1,0 +1,7 @@
+node_modules/
+dist/
+plugins/*/*.tgz
+.env
+.env.*
+!.env.example
+coverage/
