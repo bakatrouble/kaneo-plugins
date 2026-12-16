@@ -85,6 +85,57 @@ describe("createForwarder", () => {
     expect((error as BridgeError).status).toBe(502);
   });
 
+  test("preserves Authorization across a same-host http->https redirect", async () => {
+    const seen: { url: string; headers: Record<string, string> }[] = [];
+    const fetchFn = async (input: string, init?: RequestInit) => {
+      seen.push({
+        url: input,
+        headers: (init?.headers ?? {}) as Record<string, string>,
+      });
+      if (input.startsWith("http://")) {
+        return new Response("", {
+          status: 308,
+          headers: { Location: input.replace("http://", "https://") },
+        });
+      }
+      return new Response(JSON.stringify({ id: "u1" }), { status: 200 });
+    };
+    const forwarder = createForwarder({
+      baseUrl: "http://kaneo.example.com",
+      authorization: "Bearer secret-token",
+      xApiKey: "key-123",
+      fetchFn,
+    });
+
+    const result = await forwarder.request("GET", "/api/user/me");
+    expect(result.ok).toBe(true);
+    expect(seen).toHaveLength(2);
+    expect(seen[1]!.url).toBe("https://kaneo.example.com/api/user/me");
+    // The bug this guards: fetch strips Authorization on scheme-change
+    // redirects, which silently turned forwarded calls into 401s.
+    expect(seen[1]!.headers.Authorization).toBe("Bearer secret-token");
+    expect(seen[1]!.headers["x-api-key"]).toBe("key-123");
+  });
+
+  test("does not follow cross-host redirects with credentials", async () => {
+    let calls = 0;
+    const fetchFn = async () => {
+      calls++;
+      return new Response("", {
+        status: 302,
+        headers: { Location: "https://evil.example.com/steal" },
+      });
+    };
+    const forwarder = createForwarder({
+      baseUrl: "https://kaneo.example.com",
+      authorization: "Bearer secret-token",
+      fetchFn,
+    });
+    const result = await forwarder.request("GET", "/api/user/me");
+    expect(calls).toBe(1);
+    expect(result.status).toBe(302);
+  });
+
   test("truncates oversized responses", async () => {
     const big = "x".repeat(200_001);
     const forwarder = createForwarder({

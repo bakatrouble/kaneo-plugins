@@ -32,6 +32,7 @@ export function registerRoutes(kaneo: Kaneo) {
     const forwarder = createForwarder({
       baseUrl: resolveApiBaseUrl(kaneo, c.req.url),
       authorization: c.req.header("authorization") ?? null,
+      xApiKey: c.req.header("x-api-key") ?? null,
       cookie: c.req.header("cookie") ?? null,
     });
 

@@ -1,6 +1,6 @@
 {
   "name": "kaneo-plugin-mcp-bridge",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "MCP-over-HTTP bridge for Kaneo: core tools plus calling any plugin's routes as tools",
   "keywords": [
     "kaneo-plugin"

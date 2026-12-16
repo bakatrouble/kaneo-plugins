@@ -64,6 +64,7 @@ export function parseForwardedBody(text: string): unknown {
 export function createForwarder(options: {
   baseUrl: string;
   authorization?: string | null;
+  xApiKey?: string | null;
   cookie?: string | null;
   fetchFn?: FetchFn;
 }): Forwarder {
@@ -79,22 +80,29 @@ export function createForwarder(options: {
       if (options.authorization) {
         headers.Authorization = options.authorization;
       }
+      if (options.xApiKey) {
+        headers["x-api-key"] = options.xApiKey;
+      }
       if (options.cookie) {
         headers.Cookie = options.cookie;
       }
-      const init: RequestInit = {
-        method,
-        headers,
-        signal: AbortSignal.timeout(15_000),
-      };
-      if (body !== undefined && method !== "GET" && method !== "HEAD") {
+      const bodyText =
+        body !== undefined && method !== "GET" && method !== "HEAD"
+          ? JSON.stringify(body)
+          : undefined;
+      if (bodyText !== undefined) {
         headers["Content-Type"] = "application/json";
-        init.body = JSON.stringify(body);
       }
 
       let response: Response;
       try {
-        response = await fetchFn(`${baseUrl}${path}`, init);
+        response = await fetchFollowingRedirects(
+          fetchFn,
+          `${baseUrl}${path}`,
+          method,
+          headers,
+          bodyText,
+        );
       } catch {
         throw new BridgeError(
           "Could not reach the Kaneo API.",
@@ -113,4 +121,47 @@ export function createForwarder(options: {
       };
     },
   };
+}
+
+const REDIRECT_STATUSES = new Set([301, 302, 307, 308]);
+
+/**
+ * Fetch with manual redirect handling. Behind a TLS-terminating proxy the
+ * request origin is often plain http, and the proxy 308-redirects to https.
+ * The fetch spec strips Authorization on cross-origin redirects (scheme
+ * change counts), which would silently unauthenticate the forwarded call —
+ * so same-host redirects are followed here with headers explicitly preserved.
+ * Cross-host redirects are never followed with credentials attached.
+ */
+async function fetchFollowingRedirects(
+  fetchFn: FetchFn,
+  url: string,
+  method: string,
+  headers: Record<string, string>,
+  bodyText?: string,
+): Promise<Response> {
+  let currentUrl = url;
+  let currentMethod = method;
+  let currentBody = bodyText;
+  for (let hop = 0; hop <= 5; hop++) {
+    const init: RequestInit = {
+      method: currentMethod,
+      headers,
+      redirect: "manual",
+      signal: AbortSignal.timeout(15_000),
+    };
+    if (currentBody !== undefined) init.body = currentBody;
+    const response = await fetchFn(currentUrl, init);
+    if (!REDIRECT_STATUSES.has(response.status)) return response;
+    const location = response.headers.get("location");
+    if (!location) return response;
+    const next = new URL(location, currentUrl);
+    if (next.host !== new URL(currentUrl).host) return response;
+    if (response.status === 303) {
+      currentMethod = "GET";
+      currentBody = undefined;
+    }
+    currentUrl = next.toString();
+  }
+  throw new Error("Too many redirects");
 }

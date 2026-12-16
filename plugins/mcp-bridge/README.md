@@ -115,9 +115,9 @@ Plugins); plugin routes answer 404 in workspaces where it's off.
 
 ## Options
 
-| Option (`kaneo.config.ts`) | Default            | Meaning                                                                                                                                |
-| -------------------------- | ------------------ | -------------------------------------------------------------------------------------------------------------------------------------- |
-| `apiBaseUrl`               | _(request origin)_ | Base URL of the Kaneo API that auth is forwarded to. Same-origin deployments need nothing; set this when the API is hosted separately. |
+| Option (`kaneo.config.ts`) | Default            | Meaning                                                                                                                                                                                                                                                                                                                                                                                                                       |
+| -------------------------- | ------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `apiBaseUrl`               | _(request origin)_ | Base URL of the Kaneo API that auth is forwarded to. Same-origin deployments need nothing; set this when the API is hosted separately. Behind a TLS-terminating proxy the request origin is plain http and the proxy 308-redirects to https — the bridge follows same-host redirects with credentials preserved (fetch would otherwise strip `Authorization`), but setting the public https URL here avoids the hop entirely. |
 
 ```ts
 import mcpBridge from "kaneo-plugin-mcp-bridge";
