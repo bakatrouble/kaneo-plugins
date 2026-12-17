@@ -64,7 +64,7 @@ Linked docs are stored per workspace under `project:<projectId>:task:<taskId>`.
 ### MCP tool discovery
 
 Outline implements the tool-discovery convention used by
-`kaneo-plugin-mcp-bridge` at task scope: `GET .../mcp/tools` advertises
+`@kaneo/mcp` fork (bakatrouble/kaneo) at task scope: `GET .../mcp/tools` advertises
 `list_links`, `attach_link`, `detach_link`, `search_docs`,
 `list_collections`, `preview_doc`, and `create_doc`; `POST .../mcp/tools/call`
 with `{ "name", "arguments" }` dispatches them (same guards/storage/client as

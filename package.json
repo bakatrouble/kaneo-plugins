@@ -2,12 +2,12 @@
   "name": "kaneo-plugins",
   "version": "0.1.0",
   "private": true,
-  "description": "Kaneo plugins: Outline docs, Lead Ops project panels, and an MCP bridge",
+  "description": "Kaneo plugins: Outline docs and Lead Ops project panels",
   "license": "MIT",
   "type": "module",
   "scripts": {
-    "check": "bun run --cwd plugins/outline check && bun run --cwd plugins/lead-ops check && bun run --cwd plugins/mcp-bridge check",
-    "test": "bun run --cwd plugins/outline test && bun run --cwd plugins/lead-ops test && bun run --cwd plugins/mcp-bridge test",
-    "build": "bun run --cwd plugins/outline build && bun run --cwd plugins/lead-ops build && bun run --cwd plugins/mcp-bridge build"
+    "check": "bun run --cwd plugins/outline check && bun run --cwd plugins/lead-ops check",
+    "test": "bun run --cwd plugins/outline test && bun run --cwd plugins/lead-ops test",
+    "build": "bun run --cwd plugins/outline build && bun run --cwd plugins/lead-ops build"
   }
 }

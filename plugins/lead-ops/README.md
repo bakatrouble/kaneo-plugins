@@ -160,7 +160,7 @@ curl -X POST $B/gates -H 'Content-Type: application/json' \
 ## MCP tool discovery
 
 Lead Ops implements the tool-discovery convention used by
-`kaneo-plugin-mcp-bridge`, so MCP clients can discover and call its write API
+`@kaneo/mcp` fork (bakatrouble/kaneo), so MCP clients can discover and call its write API
 as first-class tools instead of raw routes:
 
 - `GET /projects/:projectId/mcp/tools` (project `read`) →

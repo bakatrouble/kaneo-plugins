@@ -174,7 +174,7 @@ export function registerRoutes(kaneo: Kaneo) {
     },
   );
 
-  // Tool-discovery convention (see kaneo-plugin-mcp-bridge): advertise MCP
+  // Tool-discovery convention (see the @kaneo/mcp fork's plugin discovery): advertise MCP
   // tools at GET .../mcp/tools and dispatch at POST .../mcp/tools/call.
   // Task-scoped, so bridge callers pass path=/projects/<id>/tasks/<id>.
   kaneo.routes.get(

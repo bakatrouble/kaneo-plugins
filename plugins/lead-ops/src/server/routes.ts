@@ -274,7 +274,7 @@ export function registerRoutes(kaneo: Kaneo) {
     },
   );
 
-  // Tool-discovery convention (see kaneo-plugin-mcp-bridge): advertise MCP
+  // Tool-discovery convention (see the @kaneo/mcp fork's plugin discovery): advertise MCP
   // tools at GET .../mcp/tools and dispatch at POST .../mcp/tools/call.
   kaneo.routes.get("/projects/:projectId/mcp/tools", readGuard, async (c) => {
     return c.json({ tools: LEAD_OPS_TOOL_DEFINITIONS });
